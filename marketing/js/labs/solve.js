@@ -95,8 +95,10 @@ const SOLVE = {
   },
   abtest(el, p, goal) {
     const s = { base: read(p.base, 4), lift: read(p.lift, 0), perDay: Math.round(read(p.perDay, 400)), days: Math.round(read(p.days, 14)) }, rnd = B.seeded(5), opts = [];
-    for (let d = s.days, k = 0; d <= 84 && k < 12; d = Math.min(84, (Math.round((d + 7) / 7 * 1e6) / 1e6) * 7), k++) { for (const peek of [false, true]) { let won = 0, wrong = 0; for (let i = 0; i < 200; i++) { const r = B.abTest({ ...s, days: d, peek }, rnd); won += !!r.winner; wrong += r.wrong; } opts.push({ k, peek, m: { runs: 200, falseWins: wrong, winRate: won / 2 } }); } if (d === 84) break; }
-    const need = goal.value, ok = opts.filter(o => meets(o.m, goal)).sort((a, b) => a.k * 1 + (a.m[goal.metric] - need < 3 ? 3 : 0) - (b.k * 1 + (b.m[goal.metric] - need < 3 ? 3 : 0)))[0];
+    for (let d = s.days, k = 0; d <= 84 && k < 12; d = Math.min(84, (Math.round((d + 7) / 7 * 1e6) / 1e6) * 7), k++) { for (const peek of [false, true]) { let won = 0, wrong = 0; for (let i = 0; i < 1000; i++) { const r = B.abTest({ ...s, days: d, peek }, rnd); won += !!r.winner; wrong += r.wrong; } opts.push({ k, peek, m: { runs: 200, falseWins: wrong / 5, winRate: won / 10 } }); } if (d === 84) break; }
+    // Each press adds 200 more tests to the tally, so the rate settles on the true one: choose a setting at least 4 points clear of the line.
+    const v = o => o.m[goal.metric], room = o => (goal.op === '>=' ? v(o) - goal.value : goal.op === '<=' ? goal.value - v(o) : Math.min(v(o) - goal.value, goal.value2 - v(o))), cost = o => (room(o) < 4 ? 100 - room(o) : o.k + (o.peek ? 1 : 0));
+    const ok = opts.filter(o => meets(o.m, goal)).sort((a, b) => cost(a) - cost(b) || room(b) - room(a))[0];
     return ok && { steps: [...(ok.peek ? [pick('.lab-tally input', 1)] : []), ...(ok.k ? [press('.lab-step button', 1, ok.k)] : []), { ...press('.lab-row .btn', 1, 1), until: 12 }], expect: null, table: opts.map(o => `${s.days + o.k * 7}d ${o.peek ? 'peek' : 'wait'} ${o.m.winRate}%`) };
   },
 };
