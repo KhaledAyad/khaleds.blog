@@ -45,7 +45,9 @@ async function route() { stop?.(); stop = null; document.title = 'Marketing, Pro
   catch (e) { console.error(e); root.replaceChildren(h('div.page', null, h('h1', null, 'That didn\'t load'), h('p.lead', null, 'Check your connection and try again. Your progress is safe on this device.'), h('div.row', null, h('button.btn.main', { type: 'button', onclick: route }, 'Try again'), h('a.btn', { href: '#/' }, 'Home')))); } }
 let syncing = null; async function syncSoon() { try { syncing ||= import('./saving.js'); (await syncing).push(); } catch { /* saving is optional */ } }
 addEventListener('hashchange', route); store.onChange(() => syncSoon()); route(); syncSoon();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+// Offline: once things are quiet, keep every lesson (about 800 KB), so the whole course works on a train. Skipped when the phone is saving data.
+async function keepAll() { try { if (navigator.connection?.saveData) return; const reg = await navigator.serviceWorker.ready, k = await fetch('lessons/keep.json').then(r => r.json()); if (localStorage.getItem('mp:kept') === k.v) return; navigator.serviceWorker.addEventListener('message', e => { if (e.data?.kept === k.v) try { localStorage.setItem('mp:kept', k.v); } catch {} }); reg.active?.postMessage({ keep: k.files, v: k.v }); } catch {} }
+if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(() => {}); setTimeout(keepAll, 5000); }
 
 // Answer boxes grow with what is typed, where the browser can't do it alone.
 if (!CSS.supports('field-sizing', 'content')) { const growBox = e => { if (e.target.matches?.('textarea')) { e.target.style.height = 'auto'; e.target.style.height = Math.min(innerHeight * .6, e.target.scrollHeight + 6) + 'px'; } }; addEventListener('input', growBox); addEventListener('focusin', growBox); }
