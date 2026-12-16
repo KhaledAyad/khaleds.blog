@@ -40,6 +40,6 @@ async function begin() {
   onMerged(() => { if (document.querySelector('dialog[open]') || document.activeElement?.tagName === 'INPUT') return; if (now?.merged) now.merged(); else if (['train', 'progress', 'you', 'body', 'sizes'].includes(name)) draw(scrollY); });
   if (here()[0] === 'exercise') { /* someone asked for one exercise: a session under way waits for them */ } else if (state.live) { if (here()[0] !== 'session') history.replaceState({ n: 0 }, '', '#session'); } else if (put && state.set.ready) history.replaceState({ n: 0 }, '', '#finish/' + put.id); else if (!location.hash || here()[0] === 'session') history.replaceState({ n: 0 }, '', '#train');
   draw(); push(); if (blocked) app.prepend(h('p', { class: 'screen note', role: 'alert' }, 'This browser isn\'t letting This Set keep anything, so it will forget when you close it. A normal window, not a private one, fixes that.'));
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.storage?.persist?.().catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') { navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.ready.then(r => r.active?.postMessage({ keepAll: true })).catch(() => {}); } navigator.storage?.persist?.().catch(() => {}); // the worker keeps every clip, for no signal
 }
 begin();

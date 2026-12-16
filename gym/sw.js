@@ -1,6 +1,7 @@
 // Works with no signal after the first visit. Code and data: the network first, the kept copy if that fails or is slow.
-// The font: the kept copy first. Clips: each one is kept after it has first played, never all at once.
-const KEEP = 'this-set-2', CLIPS = 'this-set-clips-1';
+// The font: the kept copy first. Clips: all of them (about 1.6 MB) are kept as soon as the app is installed, so the whole app,
+// clips included, works with no signal once the page has loaded (Khaled, 16 Dec 2026). A clip that plays is also kept, as a fallback.
+const KEEP = 'this-set-2', CLIPS = 'this-set-clips-2';
 const SHELL = ['./', 'manifest.webmanifest', 'css/base.css', 'css/session.css', 'fonts/figtree.woff2', 'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'data/exercises.json', 'data/rules.json', 'data/poses.json',
   ...['alerts', 'app', 'chart', 'code', 'data', 'dom', 'exercise', 'figure', 'history', 'howto', 'kit', 'list', 'live', 'media', 'plan', 'progress', 'route', 'session', 'settings', 'start', 'state', 'stepper', 'store', 'train', 'video', 'words', 'you'].map(n => `js/${n}.js`), '/assets/save/save.js', '/assets/save/words.js'];
 
@@ -35,5 +36,14 @@ self.addEventListener('fetch', e => {
   else if (u.pathname.startsWith(base + 'fonts/')) e.respondWith(keptFirst(e.request));
   else if (u.pathname.startsWith(base) || u.pathname.startsWith('/assets/save/')) e.respondWith(networkFirst(e.request, e.request));
 });
+// Every clip named in the exercise list, fetched one at a time when the page asks, after it has loaded (so nothing it needs waits). One that fails is tried again next time it plays.
+async function keepClips() {
+  const c = await caches.open(CLIPS), home = new URL('clips/', location).href;
+  const list = await (await caches.open(KEEP)).match('data/exercises.json').then(r => r ? r.json() : []).catch(() => []);
+  for (const x of Array.isArray(list) ? list : []) {
+    const at = x && x.clip && x.clip.src ? new URL(x.clip.src, location).href : ''; if (!at.startsWith(home) || await c.match(at)) continue;
+    await fetch(at).then(r => r.ok && c.put(at, r)).catch(() => {});
+  }
+}
 // A clip that has just played is kept.
-self.addEventListener('message', e => { if (e.data && Array.isArray(e.data.keep)) e.waitUntil(caches.open(CLIPS).then(async c => { for (const u of e.data.keep.slice(0, 5)) { const at = new URL(u, location); if (at.href.startsWith(new URL('clips/', location).href) && !(await c.match(at.href))) await fetch(at.href).then(r => r.ok && c.put(at.href, r)).catch(() => {}); } })); });
+self.addEventListener('message', e => { if (e.data && e.data.keepAll) e.waitUntil(keepClips()); if (e.data && Array.isArray(e.data.keep)) e.waitUntil(caches.open(CLIPS).then(async c => { for (const u of e.data.keep.slice(0, 5)) { const at = new URL(u, location); if (at.href.startsWith(new URL('clips/', location).href) && !(await c.match(at.href))) await fetch(at.href).then(r => r.ok && c.put(at.href, r)).catch(() => {}); } })); });
