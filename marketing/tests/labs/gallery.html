@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Labs gallery</title>
+<link rel="stylesheet" href="../../css/tokens.css"><link rel="stylesheet" href="../../css/app.css"><link rel="stylesheet" href="../../css/slides.css"><link rel="stylesheet" href="../../css/labs.css">
+<style>
+body:not(.in-lesson){background:#fff} .tone{background:var(--c-tint);padding:16px 16px 28px} .tone>h2{margin:0 0 12px;font-size:1.4rem} .wall{display:grid;gap:14px;max-width:1600px;margin:auto} .wall{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start} .one .wall{grid-template-columns:minmax(0,760px);justify-content:center}
+.shot{min-width:0} /* */ .shot h3{font-size:1.6rem;margin-bottom:12px} .meta{margin-top:10px;padding-top:8px;border-top:2px dotted var(--ink);font-size:.8rem;line-height:1.4;overflow-wrap:anywhere} .bare .meta,.bare .tone>h2{display:none} nav{padding:12px;display:flex;gap:8px;flex-wrap:wrap} nav a{color:inherit;font-weight:700}
+</style></head><body>
+<!-- ?part=3 one colour, ?lab=demand one lab, ?bare hides the metrics, ?seed=4 steadies the chance labs, ?each shows each lab once in its own colour -->
+<nav id="nav"></nav><main id="main"></main>
+<script type="module">
+import { h } from '../../js/dom.js'; import { LABS } from '../../js/labs/index.js'; import { EXAMPLES, met } from './examples.js';
+const q = new URLSearchParams(location.search), only = q.get('lab'), one = q.get('part'), each = q.has('each'), ids = Object.keys(LABS).filter(id => !only || only.split(',').includes(id));
+if (q.has('bare')) document.body.classList.add('bare'); if (ids.length < 3) document.body.classList.add('one');
+document.getElementById('nav').append(h('a', { href: '?each' }, 'Each lab once'), ...[1, 2, 3, 4, 5, 6, 7, 8].map(p => h('a', { href: '?part=' + p }, 'Part ' + p)), h('a', { href: '?' }, 'All')); if (q.has('bare')) document.getElementById('nav').remove();
+window.labs = {};
+function show(id, wall) {
+  const x = EXAMPLES[id], root = h('div'), meta = h('p.meta'), log = { metrics: {}, reports: 0, initial: null };
+  wall.append(h('div.shot', { 'data-shot': id }, h('h3', null, x.title), root, meta));
+  const params = q.has('seed') ? { seed: +q.get('seed'), ...x.params } : x.params;
+  log.end = LABS[id].mount(root, params, { report(m, o) { if (o?.initial) log.initial = m; log.metrics = { ...log.metrics, ...m }; log.reports++; log.met = met(x.goal, log.metrics); meta.textContent = `${id}. Goal: ${x.goal.text} ${log.met ? 'MET' : 'not met'}. ${JSON.stringify(log.metrics)}`; } });
+  window.labs[id] = log;
+}
+const parts = each ? [0] : one ? [+one] : only ? [0] : [1, 2, 3, 4, 5, 6, 7, 8];
+for (const p of parts) {
+  const wall = h('div.wall'); document.getElementById('main').append(h('section.tone', { 'data-part': String(p || EXAMPLES[ids[0]].part) }, h('h2', null, p ? 'Part ' + p : 'Each lab in its own colour'), wall));
+  for (const id of ids) { show(id, wall); if (!p) wall.lastChild.dataset.part = EXAMPLES[id].part; }
+}
+document.fonts.ready.then(() => { document.body.dataset.ready = '1'; });
+</script></body></html>

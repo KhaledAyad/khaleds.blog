@@ -1,0 +1,75 @@
+/* The drawing of an exercise, or its name if there isn't one, and the video that can take its place. */
+.pic{position:relative;width:100%;height:100%;overflow:hidden;background:var(--wash)}
+.pic .name{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font-weight:600;color:var(--soft);text-wrap:balance}
+.media{position:relative;container-type:size;display:grid;place-items:center;overflow:hidden;background:var(--wash)}
+.media>*{grid-area:1/1} .media .fit{position:relative;width:min(100cqw,133.34cqh);aspect-ratio:4/3} .media.flips{cursor:pointer}
+.cover{width:100cqw;height:100cqh;display:grid;place-items:center;background:var(--wash)} .film .cover{opacity:0;pointer-events:none} /* the drawing, lying over the video until it plays. It lifts off slowly and comes back at once */
+@media (prefers-reduced-motion:no-preference){.film .cover{transition:opacity .35s}}
+.clip video{display:block;width:100%;height:100%;object-fit:contain}
+.media .yt{width:100cqw;height:min(100cqh,max(200px,56.25cqw));background:#000} .media .yt.tall{width:max(200px,56.25cqh);height:100cqh} .media .yt iframe{display:block;width:100%;height:100%;border:0}
+.play{display:flex;align-items:center;gap:6px;min-height:52px;padding:0 8px;color:var(--blue);font-size:17px;font-weight:600;white-space:nowrap} .play.soft{color:var(--soft)} .play[hidden]{display:none} .play svg{fill:currentColor;width:18px;height:18px}
+.set .top .play{margin-right:auto}
+.media+.seg{margin-top:14px} .media+.seg[hidden]{display:none} .media+.seg.none{visibility:hidden}
+.sheet-in .media{height:min(75vw,max(200px,38dvh),420px);margin:4px calc(var(--pad)*-1) 0}
+.one .media{height:min(75vw,max(200px,46dvh),420px);margin:16px calc(var(--pad)*-1) 0}
+@media (min-width:600px){.one .media{height:min(384px,max(200px,48dvh));margin:16px 0 0;border-radius:16px}}
+
+/* today's list */
+.ex{display:flex;align-items:center;gap:4px;min-height:88px} .ex .open{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:11px 0;min-height:88px}
+.ex .thumb{width:88px;height:66px;border-radius:10px;overflow:hidden;flex:none} .ex b{display:block;font-weight:600;font-size:18px;line-height:1.22} .ex small{display:block;margin-top:2px;font-size:16px;line-height:1.3;color:var(--soft)}
+.ex .icon{margin-right:-12px} .ex.new b{color:var(--blue)}
+.ex .tick{width:26px;color:var(--done)} .ex[aria-current] b{font-weight:800} .ex .no{width:26px;flex:none;text-align:center;color:var(--soft)}
+
+/* one exercise. Four parts whose heights never change, so nothing jumps between sets. */
+.set{height:100dvh;display:grid;grid-template-rows:auto minmax(96px,calc(min(100vw,var(--col))*.75)) minmax(min-content,1fr);overflow:hidden;--panel:246px;--num:52px}
+.set .top{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:var(--col);margin:0 auto;padding:env(safe-area-inset-top,0px) 4px 0}
+.set .top .where{min-height:52px;padding:0 16px;display:flex;align-items:center;gap:8px;color:var(--soft);font-size:16px;white-space:nowrap}
+.set .media{width:100%;max-width:var(--col);margin:0 auto}
+.low{display:flex;flex-direction:column;width:100%;max-width:var(--col);margin:0 auto;padding:0 var(--pad) calc(12px + var(--safe))}
+.title{display:flex;align-items:center;gap:2px;min-height:60px;padding-top:6px} .title h1{flex:1;min-width:0;font-size:22px;line-height:1.14}
+.title button{min-height:52px;padding:0 10px;font-weight:600;font-size:17px;color:var(--blue);white-space:nowrap} .title button:last-child{margin-right:-10px}
+.mid{position:relative;height:48px;display:flex;align-items:center} .mid p{line-height:1.3}
+.count{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;font-weight:600;font-size:18px;white-space:nowrap} .count .bars{flex:1} .count svg{width:20px;height:20px;color:var(--soft);margin:0 -4px 0 -10px}
+.mid .toast{position:absolute;inset:0;background:var(--paper)}
+.panel{flex:1 0 var(--panel);min-height:0;display:flex;flex-direction:column} .panel>:first-child,.hint+div{margin:auto 0} .panel>.main,.panel>.two{flex:none}
+.panel>.hint{flex:none;margin:0;min-height:42px;font-size:16px;line-height:1.3;text-wrap:balance} /* what to do on set one, under the set line. .new and .warm leave room for it */
+.set.new{--panel:266px} .set.warm{--panel:284px} .hint+div .bare{height:68px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.step{display:flex;align-items:center;justify-content:space-between;height:86px}
+.step>button{width:60px;height:60px;border-radius:50%;border:1.5px solid var(--edge);display:grid;place-items:center;flex:none} .step>button:active{background:var(--wash)} .step>button svg{width:26px;height:26px;stroke-width:2.4}
+.step label{flex:1;min-width:0;text-align:center;cursor:text} .step .fig{display:flex;align-items:baseline;justify-content:center;gap:6px;font-weight:600;font-size:18px;line-height:1}
+.step input{width:var(--w,2ch);min-width:1.1ch;padding:0;border:0;background:none;text-align:center;font-weight:800;font-size:var(--num);line-height:1;letter-spacing:-.03em;height:1.06em;-moz-appearance:textfield;appearance:none}
+.step input:focus{outline:none;box-shadow:inset 0 -3px 0 var(--blue)} .step .cap{display:block;margin-top:4px;font-size:16px;line-height:1.25;color:var(--soft)}
+.step.empty input{box-shadow:inset 0 -3px 0 var(--blue);width:2.4ch}
+.clock{display:grid;place-content:center;justify-items:center;text-align:center;gap:4px} .clock b{font-weight:800;font-size:clamp(88px,30vw,132px);line-height:.92;letter-spacing:-.045em} .clock span{font-size:18px;color:var(--soft)}
+.panel .feel{flex:1 1 0;min-height:0;margin:0;display:flex;flex-direction:column;gap:10px} .feel .plain{flex:1 1 0;min-height:0;max-height:104px;font-size:19px}
+.set .side{display:none}
+@media (max-height:760px){.set{--panel:226px;--num:48px} .set.new{--panel:256px} .set.warm{--panel:264px} .step{height:76px} .title{min-height:56px}}
+@media (max-height:610px){.set{--panel:198px;--num:44px} .set.new{--panel:232px} .set.warm{--panel:236px} .hint+div .bare{height:62px} .step{height:66px} .step>button{width:56px;height:56px} .step .cap{margin-top:1px} .title{min-height:52px;padding-top:2px} .title h1{font-size:20px} .mid,.count{height:44px;min-height:44px} .set .main,.set .two .plain{min-height:56px} .clock b{font-size:88px} .low{padding-bottom:calc(8px + var(--safe))}}
+@media (max-height:480px){.set{grid-template-rows:auto minmax(60px,calc(min(100vw,var(--col))*.75)) minmax(min-content,1fr)}}
+@media (max-width:374px){.play:not([hidden])~.where .word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:350px){.title h1{font-size:19px} .title button{padding:0 7px;font-size:16px} .title button:last-child{margin-right:-7px} .step input{font-size:44px}}
+@media (orientation:landscape) and (max-height:500px) and (max-width:999px){ /* a phone on its side: the picture on the left */
+  .set{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(300px,1fr);--col:none;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)} .set .top{grid-column:1/3} .set .media{grid-row:2} .low{grid-area:2/2;overflow:auto}
+  .set.new,.set.warm{--panel:218px;--num:38px} .set:is(.new,.warm) .step{height:60px}
+}
+@media (min-width:1000px){
+  .set{grid-template-columns:minmax(300px,380px) minmax(0,600px);grid-template-rows:auto minmax(96px,calc(var(--col)*.75)) minmax(min-content,1fr);justify-content:center;column-gap:56px;padding:0 32px;--col:600px;--panel:250px}
+  .set .side{display:block;grid-column:1;grid-row:1/4;overflow:auto;padding:28px 0;border-right:1px solid var(--line);padding-right:32px} .set .top,.set .media,.low{grid-column:2;margin:0}
+  .set .media{border-radius:16px} .set .top .where{display:none} .low{padding:0 0 28px}
+}
+
+/* after, and looking back */
+.sum>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:14px 0} .sum>div+div{border-top:1px solid var(--line)} .sum dd{font-weight:800;font-size:28px;line-height:1.1;letter-spacing:-.02em} .sum dd small{font-size:18px;font-weight:600;letter-spacing:0}
+.best{display:flex;gap:10px;padding:10px 0;font-weight:600;line-height:1.35} .best svg{color:var(--done)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:20px;text-align:center;font-size:16px;color:var(--soft)} .week i{display:block;height:8px;border-radius:4px;background:var(--line);margin-bottom:6px} .week .on i{background:var(--done)} .week .now{color:var(--ink);font-weight:600}
+.titled{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.figure{font-weight:800;font-size:44px;line-height:1;letter-spacing:-.03em} .figure small{font-size:18px;font-weight:600;letter-spacing:0}
+.chart{margin-top:6px;min-height:158px;touch-action:pan-y} .chart svg{display:block;overflow:visible} .chart .grid{stroke:var(--line)} .chart .ln{fill:none;stroke:var(--blue);stroke-width:2;stroke-linejoin:round;stroke-linecap:round} .chart .dot{fill:var(--blue);stroke:var(--paper);stroke-width:2} .chart text{font-size:16px;fill:var(--soft)} .chart .at{font-weight:600;fill:var(--ink)}
+.sets{margin-top:2px} .day{padding:14px 0} .day+.day{border-top:1px solid var(--line)} .day b{font-weight:600}
+.field{display:block;margin-top:20px} .field input{display:block;width:100%;min-height:60px;margin-top:8px;padding:10px 16px;border:1.5px solid var(--edge);border-radius:14px;background:none;font-size:20px;font-weight:600} .field input:focus{outline:3px solid var(--blue);outline-offset:0;border-color:transparent}
+.say{margin-top:10px;font-size:16px} .say:empty{margin:0}
+.cues{counter-reset:c;margin-top:18px;display:grid;gap:12px} .cues li{counter-increment:c;display:grid;grid-template-columns:24px 1fr;font-size:18px;line-height:1.4} .cues li::before{content:counter(c);font-weight:800;color:var(--blue)}
+.avoid{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:18px;line-height:1.4} .avoid b{font-weight:800}
+.fix{--num:48px} .fix .step{max-width:400px;margin:0 auto} .fix .link{display:flex;margin:8px auto 0;justify-content:center}
+.code{font-weight:800;font-size:28px;line-height:1.2;letter-spacing:-.015em;padding:20px;border-radius:16px;background:var(--wash);-webkit-user-select:all;user-select:all}

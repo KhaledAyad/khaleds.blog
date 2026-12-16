@@ -1,0 +1,12 @@
+// Contact sheets of the paper parts, for the illustrator's eye.
+import { svg } from '../../js/dom.js';
+import { Pen, PARTS, C, lit } from '../../js/art/paper.js';
+import { CAST, person } from '../../js/art/people.js';
+import { tree, pot, fruit, sprout, bush } from '../../js/art/plants.js';
+import * as T from '../../js/art/things.js';
+export function page(w, h, part, seed, fn) { const p = new Pen(part, seed); p.box(0, 0, w, h, p.ct, { s: 0, e: 0 }); fn(p); const [c, cd, ct] = PARTS[part]; const n = svg('svg', { viewBox: `0 0 ${w} ${h}`, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', style: `--c:${c};--c-deep:${cd};--c-tint:${ct}` }); n.innerHTML = p.markup(); console.log(part, seed, (n.innerHTML.length / 1024).toFixed(1) + 'KB'); return n; }
+export function kit(what, add) {
+  if (what === 'people') { const ks = Object.keys(CAST); for (let i = 0; i < ks.length; i += 5) add(page(900, 340, 1 + i / 5, i, p => ks.slice(i, i + 5).forEach((k, j) => person(p, k, { x: 95 + j * 178, y: 325 }))), ks.slice(i, i + 5).join(' ')); }
+  if (what === 'plants') add(page(1000, 420, 4, 2, p => { ['apple', 'lemon', 'pear'].forEach((k, i) => tree(p, 90 + i * 130, 220, 1.2, { kind: k })); tree(p, 480, 220, 1.2, { bare: 1 }); tree(p, 600, 220, 1.2, { pot: { kind: 'posh' } }); tree(p, 720, 220, 1.2, { fruit: 0, pot: { kind: 'plain', c: '#8FA39A' } }); tree(p, 860, 220, 1.2, { r: 60, tall: 60, fruit: 10 }); [.3, .4, .55, .7].forEach((k, i) => tree(p, 60 + i * 90, 400, k, { kind: 'apple' })); pot(p, 430, 400, 1.2); sprout(p, 430, 348, 1.2); ['apple', 'lemon', 'pear', 'plum'].forEach((k, i) => fruit(p, 520 + i * 60, 370, 2, k)); bush(p, 860, 360, 90, 40); }));
+  if (what === 'things') add(page(1000, 640, 2, 3, p => { T.coin(p, 40, 60); T.coinStack(p, 90, 80, 5); T.phone(p, 160, 60); T.laptop(p, 260, 90); T.book(p, 350, 60); T.book(p, 420, 60, 1, C.tomato, 0, 1); T.clipboard(p, 500, 60); T.magnifier(p, 580, 50); T.megaphone(p, 690, 60); T.parcel(p, 790, 90); T.can(p, 890, 90); T.ladder(p, 50, 300, 170); T.clock(p, 130, 180); T.bubble(p, 230, 170, 110, 70); T.umbrella(p, 370, 190, 60, C.grape, lit(C.grape, .2)); T.key(p, 460, 180); T.scissors(p, 600, 190); T.bag(p, 720, 230); T.tag(p, 790, 180, 1, C.sun, 0, 2); T.table(p, 890, 180, 140, 60); T.chair(p, 60, 480); T.scales(p, 200, 480, 1, 10); T.bird(p, 330, 400, 1); T.cat(p, 430, 450); T.dog(p, 560, 450); T.drops(p, [[650, 400], [670, 420], [690, 400]]); }));
+}

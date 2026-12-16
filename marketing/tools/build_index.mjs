@@ -1,0 +1,5 @@
+// Makes lessons/index.json from the lesson files. usage: node marketing/tools/build_index.mjs
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const L = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../lessons');
+const out = fs.readdirSync(L).filter(f => /^\d\d\.json$/.test(f)).sort().flatMap(f => { let d; try { d = JSON.parse(fs.readFileSync(path.join(L, f))); } catch { console.error('skipped, not readable right now:', f); return []; } return { n: d.n, part: d.part, title: d.title, idea: d.idea, minutes: d.minutes || 15, slides: d.slides.length, fields: d.slides.filter(s => s.type === 'do').flatMap(s => s.fields.map(({ id, label, kind, options }) => ({ id, label, kind, ...(options ? { options } : {}), plan: s.plan }))) }; });
+const tmp = path.join(L, `index.${process.pid}.tmp`); fs.writeFileSync(tmp, JSON.stringify(out)); fs.renameSync(tmp, path.join(L, 'index.json')); console.log(out.length, 'lessons,', out.reduce((a, l) => a + l.slides, 0), 'slides');

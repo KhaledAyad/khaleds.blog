@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Art bounds</title><link rel="stylesheet" href="../../css/tokens.css"><body><pre id="o">measuring</pre>
+<script type="module">
+// Draws each picture on a bigger sheet and finds the furthest painted point past its edge. Limit: 12 units on a 640 by 400 picture.
+import { scene, street, tree } from '../../js/art.js'; const M = 60, LIMIT = 12;
+async function past(s) { const [, , w, h] = s.getAttribute('viewBox').split(' ').map(Number); s.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); s.setAttribute('viewBox', `${-M} ${-M} ${w + 2 * M} ${h + 2 * M}`); s.setAttribute('width', w + 2 * M); s.setAttribute('height', h + 2 * M); s.style.maxWidth = 'none';
+  const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(s)); await i.decode(); const c = document.createElement('canvas'); c.width = w + 2 * M; c.height = h + 2 * M; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let far = 0, ink = 0;
+  for (let Y = 0; Y < c.height; Y++) for (let X = 0; X < c.width; X++) if (d[(Y * c.width + X) * 4 + 3] > 40) { ink++; far = Math.max(far, M - X, M - Y, X - M - w + 1, Y - M - h + 1); } return [far, ink / (w * h)]; }
+const out = {}, bad = []; const check = async (k, s, limit = LIMIT, fill = .9) => { const [f, ink] = await past(s); out[k] = f; if (f > limit || ink < fill) bad.push(`${k}: ${f} past the edge, ${(ink * 100).toFixed(0)}% covered`); };
+for (let n = 1; n <= 40; n++) { await check('scene ' + n, scene(n)); await check('scene ' + n + ' done', scene(n, undefined, { done: true })); }
+for (let i = 0; i <= 12; i++) await check('tree ' + i, tree(i / 12), 0, .05);
+window.result = { checked: Object.keys(out).length, bad, out }; document.querySelector('#o').textContent = `${Object.keys(out).length} pictures measured, ${bad.length} outside the limit\n` + bad.join('\n');
+</script></body></html>

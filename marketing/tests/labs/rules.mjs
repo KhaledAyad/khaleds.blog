@@ -1,0 +1,35 @@
+// What labs-guide.md allows each lab to be given. Returns a list of plain sentences, empty when all is well.
+const METRICS = { breakeven: 'profit units breakevenUnits price', discount: 'discount extraPct unitsNeeded', demand: 'price units revenue profit profitGap', unit: 'ltv ratio payback', funnel: 'orders money pointsLeft', abtest: 'runs falseWins winRate', sample: 'surveys n margin lastError', loyalty: 'penetration frequency sales', memory: 'average lowest weeksAbove spent', reach: 'reachPct frequency cost', split: 'brandShare profit1 profit3 gap', allocate: 'sales gap left', auction: 'position cpc profit', fermi: 'total off', map: 'crowding demand score', credit: 'extra claimedReturn trueReturn', cohort: 'left activeMonths money', forecast: 'asked hits', forces: 'net pointsLeft' };
+const PARAMS = { breakeven: 'price unit fixed units', discount: 'price unit units', demand: 'price unit base elasticity', unit: 'cac price unit orders churn', funnel: 'visits value points steps', abtest: 'base lift perDay days', sample: 'truth n bias label', loyalty: 'category buyers brands', memory: 'budget weeks decay threshold', reach: 'budget cpm people', split: 'budget years', allocate: 'budget channels', auction: 'value clicks rivals', fermi: 'unit steps', map: 'x y brands people', credit: 'attributed baseline spend value', cohort: 'start churn1 churn2 months value', forecast: 'items', forces: 'points for against' };
+const EXTRA = { discount: 'discount', reach: 'times', split: 'share', auction: 'bid quality', map: 'me', abtest: 'seed', sample: 'seed' };
+const within = (out, what, v, lo, hi) => { if (!(typeof v === 'number' && v >= lo && v <= hi)) out.push(`${what} is ${JSON.stringify(v)}, allowed ${lo} to ${hi}`); };
+const names = (out, what, list, max) => (list || []).forEach(x => { if (typeof x.t !== 'string' || !x.t.trim()) out.push(`${what} has no name`); else if (x.t.length > max) out.push(`${what} "${x.t}" is ${x.t.length} letters, keep to ${max}`); });
+const size = (out, what, list, lo, hi) => { if (!Array.isArray(list) || list.length < lo || list.length > hi) out.push(`${what}: ${list?.length ?? 'none'} given, allowed ${lo} to ${hi}`); };
+
+const CHECK = {
+  breakeven(p, o) { within(o, 'price', p.price, 0.01, 1e6); within(o, 'unit', p.unit, 0, p.price); within(o, 'fixed', p.fixed, 1, 1e9); within(o, 'units', p.units, 0, 1e8); },
+  discount(p, o) { within(o, 'unit', p.unit, 0, p.price * 0.99); within(o, 'units', p.units, 1, 1e8); if (p.discount !== undefined) within(o, 'discount', p.discount, 0, 60); },
+  demand(p, o) { within(o, 'elasticity', p.elasticity, 1, 3); within(o, 'unit', p.unit, 0, p.price); within(o, 'base', p.base, 1, 1e8); },
+  unit(p, o) { within(o, 'churn', p.churn, 5, 100); within(o, 'orders', p.orders, 0, 365); within(o, 'cac', p.cac, 0.01, 1e6); within(o, 'unit', p.unit, 0, p.price); },
+  funnel(p, o) { size(o, 'steps', p.steps, 1, 6); names(o, 'step', p.steps, 16); within(o, 'points', p.points, 1, 40); p.steps?.forEach(s => { within(o, `${s.t} rate`, s.rate, 0, 100); within(o, `${s.t} ceiling`, s.ceiling, s.rate, 100); }); },
+  abtest(p, o) { within(o, 'base', p.base, 0.1, 95); within(o, 'lift', p.lift, -90, 500); within(o, 'perDay', p.perDay, 1, 20000); within(o, 'days', p.days, 2, 84); },
+  sample(p, o) { within(o, 'truth', p.truth, 0, 100); within(o, 'n', p.n, 1, 5000); within(o, 'bias', p.bias, -100, 100); if (p.truth + p.bias < 0 || p.truth + p.bias > 100) o.push(`truth ${p.truth} with bias ${p.bias} goes outside 0 to 100`); },
+  loyalty(p, o) { size(o, 'brands', p.brands, 2, 7); within(o, 'category', p.category, 1, 60); const sum = p.brands?.reduce((a, b) => a + b.share, 0); if (sum > 100) o.push(`shares add to ${sum}%`); p.brands?.forEach(b => within(o, `${b.t} share`, b.share, 0, 70)); },
+  memory(p, o) { within(o, 'weeks', p.weeks, 4, 52); within(o, 'decay', p.decay, 0, 99); within(o, 'threshold', p.threshold, 0.1, 100); within(o, 'budget', p.budget, 40, 1e9); },
+  reach(p, o) { within(o, 'cpm', p.cpm, 0.01, 1e5); within(o, 'people', p.people, 1, 1e10); if (p.times !== undefined) within(o, 'times', p.times, 1, 12); },
+  split(p, o) { within(o, 'years', p.years, 3, 6); if (p.share !== undefined) within(o, 'share', p.share, 0, 100); },
+  allocate(p, o) { size(o, 'channels', p.channels, 2, 5); names(o, 'channel', p.channels, 14); p.channels?.forEach(c => { within(o, `${c.t} max`, c.max, 1, 1e9); within(o, `${c.t} half`, c.half, 1, 1e10); }); },
+  auction(p, o) { size(o, 'rivals', p.rivals, 1, 5); p.rivals?.forEach(r => within(o, `${r.t} quality`, r.quality, 1, 10)); if (p.quality !== undefined) within(o, 'quality', p.quality, 1, 10); if (p.bid !== undefined) within(o, 'bid', p.bid, 0, p.value * 1.5); },
+  fermi(p, o) { size(o, 'steps', p.steps, 2, 7); p.steps?.forEach(s => { within(o, `${s.t} answer`, s.answer, s.low, s.high); if (!s.how) o.push(`${s.t} has no "how"`); }); },
+  map(p, o) { size(o, 'x', p.x, 2, 2); size(o, 'y', p.y, 2, 2); size(o, 'people', p.people, 1, 8); size(o, 'brands', p.brands, 1, 8); names(o, 'rival', p.brands, 20); names(o, 'group', p.people, 20); [...(p.brands || []), ...(p.people || [])].forEach(b => { within(o, `${b.t} x`, b.x, 0, 100); within(o, `${b.t} y`, b.y, 0, 100); }); (p.people || []).forEach((a, i) => p.people.slice(i + 1).forEach(b => { if (Math.hypot(a.x - b.x, a.y - b.y) < 20) o.push(`"${a.t}" and "${b.t}" are under 20 apart`); })); },
+  credit(p, o) { within(o, 'baseline', p.baseline, 0, 100); within(o, 'spend', p.spend, 1, 1e9); within(o, 'attributed', p.attributed, 1, 1e9); within(o, 'value', p.value, 0.01, 1e6); },
+  cohort(p, o) { within(o, 'months', p.months, 2, 24); within(o, 'churn1', p.churn1, 1, 95); within(o, 'churn2', p.churn2, 1, 95); },
+  forecast(p, o) { size(o, 'items', p.items, 4, 8); p.items?.forEach(x => { if (!x.q || !Number.isFinite(x.answer)) o.push(`question "${x.q}" needs a number for its answer`); }); },
+  forces(p, o) { size(o, 'for', p.for, 1, 5); size(o, 'against', p.against, 1, 5); names(o, 'push', p.for, 22); names(o, 'barrier', p.against, 22); within(o, 'points', p.points, 1, 30); p.for?.forEach(f => within(o, `${f.t} max`, f.max, f.v, 20)); p.against?.forEach(f => within(o, `${f.t} min`, f.min, 0, f.v)); },
+};
+export function rules(s) {
+  const out = [], g = s.goal || {}, need = PARAMS[s.lab]?.split(' '); if (!need) return [`no lab called ${s.lab}`];
+  need.forEach(k => { if (s.params?.[k] === undefined) out.push(`params.${k} is missing`); }); Object.keys(s.params || {}).forEach(k => { if (!need.includes(k) && !(EXTRA[s.lab] || '').split(' ').includes(k)) out.push(`params.${k} does nothing in this lab`); });
+  if (!METRICS[s.lab].split(' ').includes(g.metric)) out.push(`${g.metric} is not something this lab reports`); if (!['>=', '<=', 'between'].includes(g.op)) out.push(`goal op ${g.op}`); if (typeof g.value !== 'number' || (g.op === 'between' && !(g.value2 > g.value))) out.push('goal value');
+  if (s.lab === 'abtest' && g.metric === 'winRate' && g.op === '<=') out.push('winRate <= is passed by one lucky batch'); try { CHECK[s.lab](s.params || {}, out); } catch (e) { out.push('params: ' + e.message); } return out;
+}

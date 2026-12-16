@@ -1,0 +1,8 @@
+// Old questions, answered from memory, then marked honestly by the learner. Used as a warm-up and on the practice page.
+import { h, inline, rich } from './dom.js'; import * as store from './store.js';
+export function recall(s, ctx) { const list = [...s.cards], again = []; let i = 0, good = 0; const N = list.length; const hint = h('p.hint.num'), box = h('div.flash'); ctx.body.append(h('h2.q', null, s.title || 'First, from memory'), hint, box);
+  const show = () => { const c = list[i]; hint.textContent = `${Math.min(i + 1, N)} of ${N}${c.lesson ? `, from lesson ${c.n}` : ''}. Say your answer before you look.`; const a = h('div.flash-a', { hidden: true }, rich(c.a), c.why ? h('p.hint', null, inline(c.why)) : ''); box.replaceChildren(h('p.flash-q', null, inline(c.q2 && (store.get().cards[c.id]?.n || 0) % 2 ? c.q2 : c.q)), a); ctx.say('', null);
+    ctx.main('Show the answer', () => { a.hidden = false; ctx.main('I knew it', () => mark(true)); ctx.second('Not quite', () => mark(false)); }); };
+  const mark = ok => { const c = list[i]; store.rateCard(c.id, ok); if (ok) good++; else if (!again.includes(c)) again.push(c); ctx.unsecond(); i++; if (i < list.length) show(); else end(); };
+  const end = () => { ctx.unsecond(); hint.textContent = ''; box.replaceChildren(h('p.flash-q', null, good === N ? 'All remembered.' : `${good} of ${N} remembered.`), h('p', null, good === N ? 'They\'ll come back later, with longer gaps each time.' : 'The others will come back tomorrow. Getting one wrong, then seeing it again, is how it sticks.')); (s.done || (() => ctx.main('Next', ctx.next)))(good, N); };
+  show(); }

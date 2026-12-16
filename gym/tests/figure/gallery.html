@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Every figure</title>
+<link rel="stylesheet" href="../../css/base.css">
+<style>
+:root{--accent:var(--blue)}
+main{max-width:1280px;margin:0 auto;padding:24px 20px 80px} .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0 24px}
+.bar input[type=search]{flex:1 1 240px;min-height:44px;padding:0 14px;border:1px solid var(--edge);border-radius:12px;background:var(--paper)} .bar label{display:flex;gap:8px;align-items:center;min-height:44px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))} .grid.small{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.card .art{aspect-ratio:4/3;background:var(--wash);border-radius:12px;overflow:hidden} .small .card{display:flex;gap:12px;align-items:center} .small .art{flex:0 0 88px;height:66px;aspect-ratio:auto;border-radius:10px}
+.card h2{font-size:16px;margin:8px 0 0} .card p{color:var(--soft);font-size:14px}
+</style>
+</head>
+<body><main>
+<h1>Every figure</h1>
+<div class="bar"><input id="find" type="search" aria-label="Find an exercise" placeholder="Find an exercise"><label><input id="small" type="checkbox"> As small list pictures</label><span id="count" role="status"></span></div>
+<div id="grid" class="grid"></div>
+</main><script type="module" src="gallery.js"></script></body>
+</html>

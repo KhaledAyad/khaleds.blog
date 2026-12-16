@@ -1,0 +1,22 @@
+{
+ "muscle": {
+  "easy": {"big": {"sets": 2, "lo": 8, "hi": 12, "rest": 90, "left": 3}, "small": {"sets": 2, "lo": 10, "hi": 15, "rest": 60, "left": 3}, "hold": {"sets": 2, "lo": 15, "hi": 30, "rest": 60}},
+  "medium": {"big": {"sets": 3, "lo": 8, "hi": 12, "rest": 90, "left": 2}, "small": {"sets": 3, "lo": 10, "hi": 15, "rest": 75, "left": 2}, "hold": {"sets": 3, "lo": 20, "hi": 40, "rest": 60}},
+  "hard": {"big": {"sets": 4, "lo": 8, "hi": 12, "rest": 120, "left": 2}, "small": {"sets": 3, "lo": 10, "hi": 15, "rest": 75, "left": 1}, "hold": {"sets": 3, "lo": 30, "hi": 60, "rest": 60}}
+ },
+ "stronger": {
+  "easy": {"big": {"sets": 2, "lo": 6, "hi": 10, "rest": 120, "left": 3}, "small": {"sets": 2, "lo": 8, "hi": 12, "rest": 75, "left": 3}, "hold": {"sets": 2, "lo": 15, "hi": 30, "rest": 75}},
+  "medium": {"big": {"sets": 3, "lo": 4, "hi": 6, "rest": 150, "left": 2}, "small": {"sets": 3, "lo": 8, "hi": 12, "rest": 90, "left": 2}, "hold": {"sets": 3, "lo": 15, "hi": 30, "rest": 90}},
+  "hard": {"big": {"sets": 4, "lo": 3, "hi": 5, "rest": 180, "left": 2}, "small": {"sets": 3, "lo": 6, "hi": 10, "rest": 90, "left": 2}, "hold": {"sets": 4, "lo": 15, "hi": 30, "rest": 90}}
+ },
+ "fat": {
+  "easy": {"big": {"sets": 2, "lo": 10, "hi": 15, "rest": 75, "left": 3}, "small": {"sets": 2, "lo": 12, "hi": 20, "rest": 60, "left": 3}, "hold": {"sets": 2, "lo": 15, "hi": 30, "rest": 45}},
+  "medium": {"big": {"sets": 3, "lo": 10, "hi": 15, "rest": 75, "left": 2}, "small": {"sets": 3, "lo": 12, "hi": 20, "rest": 60, "left": 2}, "hold": {"sets": 3, "lo": 20, "hi": 40, "rest": 45}},
+  "hard": {"big": {"sets": 3, "lo": 10, "hi": 15, "rest": 75, "left": 2}, "small": {"sets": 3, "lo": 12, "hi": 20, "rest": 60, "left": 1}, "hold": {"sets": 3, "lo": 30, "hi": 60, "rest": 45}}
+ },
+ "fitness": {
+  "easy": {"big": {"sets": 2, "lo": 10, "hi": 15, "rest": 75, "left": 3}, "small": {"sets": 2, "lo": 10, "hi": 15, "rest": 60, "left": 3}, "hold": {"sets": 2, "lo": 15, "hi": 30, "rest": 45}},
+  "medium": {"big": {"sets": 3, "lo": 8, "hi": 12, "rest": 75, "left": 3}, "small": {"sets": 3, "lo": 10, "hi": 15, "rest": 60, "left": 2}, "hold": {"sets": 3, "lo": 20, "hi": 40, "rest": 45}},
+  "hard": {"big": {"sets": 3, "lo": 8, "hi": 12, "rest": 90, "left": 2}, "small": {"sets": 3, "lo": 10, "hi": 15, "rest": 60, "left": 2}, "hold": {"sets": 3, "lo": 30, "hi": 60, "rest": 45}}
+ }
+}

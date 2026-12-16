@@ -1,0 +1,2 @@
+@page{size:A4;margin:18mm}
+body{background:#fff!important;font-size:11pt} .site,.noprint,.foot,.hint{display:none!important} .page{max-width:none;padding:0} .plan h1{font-size:24pt} .plan h2{font-size:16pt;break-after:avoid} .company{border:0!important;padding:0!important} .plan-f{border:0;padding:0;break-inside:avoid} .plan-f :is(input,textarea,select){display:none} .print-v{display:block;white-space:pre-line} .plan-f.empty{display:none} .plan-s:not(:has(.plan-f:not(.empty))){display:none}

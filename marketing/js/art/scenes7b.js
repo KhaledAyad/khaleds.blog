@@ -1,0 +1,54 @@
+// Part 7 continued: money, credit, journeys and budgets.
+import { C, INK, mix, dim, lit, rect } from './paper.js';
+import { person, hand } from './people.js';
+import { tree, leaf, leafy, fruit, sprout, G } from './plants.js';
+import * as T from './things.js';
+import { stage, land, inside } from './places.js';
+
+export const part7b = {
+  // Thirty-one: busy at the top, leaking at the bottom.
+  31(p, o) { stage(p, p.ct, () => { p.box(-10, 344, 660, 70, p.c, { s: 3 }); p.blob(548, 84, 50, 50, mix(p.c, '#FFFFFF', .6), { s: 0, e: 0 }); });
+    const J = 'M100 140L434 140L434 158Q486 170 486 214L486 322Q486 370 438 370L98 370Q50 370 50 322L50 214Q50 170 100 158Z'; p.cut(J, mix(p.c, '#FFFFFF', .66), { s: 8 }); const cs = p.sym('cn', () => T.coin(p, 0, 0, 1.6)); p.clip(J, () => { const lv = o.done ? 182 : 238; p.cut(`M40 ${lv}Q140 ${lv - 14} 260 ${lv}Q380 ${lv + 16} 500 ${lv + (o.done ? 0 : 34)}L500 380L40 380Z`, C.gold, { s: 0 }); for (let r = 0; r < (o.done ? 6 : 4); r++) for (let i = 0; i < 13; i++) p.stamp(cs, 62 + i * 35 + r % 2 * 17, 356 - r * 32 + (i * 5) % 9 + (o.done ? 0 : Math.max(0, i - 7) * r * 2.4)); });
+    p.flat('M72 206L94 194L94 310L72 322Z', '#FFFFFF', .6); p.line('M108 190Q112 178 128 172', '#FFFFFF', 6); p.box(86, 122, 362, 22, C.tomato, { s: 4 });
+    const c2 = p.sym('cs', () => T.coin(p, 0, 0, 1.2));
+    if (o.done) p.at(482, 300, 1, () => { p.box(-44, -19, 88, 38, '#F2C29B', { r: 17, s: 3 }); p.box(-17, -13, 34, 26, lit('#F2C29B', .45), { r: 3, s: 0, e: 0 }); [-30, -24, 24, 30].forEach(x => p.dot(x, 0, 2, dim('#F2C29B', .3))); }, { r: -84 });
+    else { p.cut('M488 258L460 274L472 290L450 308L468 322L460 338L490 346Z', INK, { s: 0, e: 1.6 }); [[486, 298], [506, 316], [516, 340], [498, 340], [524, 364], [502, 372], [540, 380], [482, 382], [520, 386]].forEach(([x, y]) => p.stamp(c2, x, y)); }
+    // Mina keeps pouring. Priya has found the hole
+    p.lod = 1.2; [[262, 66], [280, 86], [296, 62], [312, 90], [288, 108], [326, 70], [268, 104], [310, 112]].forEach(([x, y]) => p.stamp(c2, x, y)); person(p, 'mina', { x: 168, y: 122, k: .36, f: 1, mood: 'grin', l: [-24, 0], r: [26, 0], eyes: [2, 2], a: [66, -160, 1], b: [84, -180, -1], ha: 'fist', hb: 'fist', lean: 8, mid: () => p.at(124, -168, 1.25, () => { p.cut('M-40-40L46-38L36 26L-28 26Z', C.sky, { s: 4 }); p.cut('M-42-46L50-44L48-34L-40-36Z', lit(C.sky, .3), { s: 2 }); }, { r: 74 }) });
+    person(p, 'priya', { x: 578, y: 386, k: .86, f: -1, mood: o.done ? 'smile' : 'worry', eyes: [3, 3], tilt: 6, lean: 3, a: [72, -124, 1], ha: 'point', ga: 14, b: [20, -206, 1], bo: 1, hb: 'mitt' }); },
+  // Thirty-three: one tree sold, and everyone takes a bow.
+  33(p, o) { stage(p, p.c, () => { p.blob(320, 224, 250, 170, lit(p.c, .18), { s: 0, e: 0, n: 14 }); p.box(-10, 320, 660, 90, p.cd, { s: 3 }); });
+    const legs = (x, y, c, s = 1) => { p.line(`M${x - 12} ${y}Q${x - 14} ${y + 16} ${x - 16 * s} ${y + 34}M${x + 12} ${y}Q${x + 16} ${y + 16} ${x + 14} ${y + 34}`, INK, 4.6); p.cut(`M${x - 23} ${y + 30}L${x - 9} ${y + 30}Q${x - 6} ${y + 36} ${x - 8} ${y + 41}L${x - 30} ${y + 41}Q${x - 31} ${y + 34} ${x - 23} ${y + 30}Z`, c, { s: 1.6 }); p.cut(`M${x + 8} ${y + 30}L${x + 22} ${y + 30}Q${x + 32} ${y + 34} ${x + 30} ${y + 41}L${x + 7} ${y + 41}Z`, c, { s: 1.6 }); };
+    const face = (x, y, k = 1, dx = 0) => { [-9, 9].forEach(u => { p.blob(x + u * k, y, 6.4 * k, 7.4 * k, C.white, { s: 0, e: 0 }); p.dot(x + u * k + 2 * k + dx, y + 1, 3.4 * k, INK); }); p.cut(`M${x - 9 * k} ${y + 12 * k}Q${x} ${y + 15 * k} ${x + 10 * k} ${y + 11 * k}Q${x + 6 * k} ${y + 22 * k} ${x} ${y + 22 * k}Q${x - 7 * k} ${y + 22 * k} ${x - 9 * k} ${y + 12 * k}Z`, '#7A1730', { s: 0, e: 0 }); };
+    const rose = (x, y) => { p.cut(`M${x - 8} ${y + 8}L${x - 12} ${y + 34}L${x - 3} ${y + 27}L${x + 3} ${y + 34}L${x + 8} ${y + 8}Z`, C.tomato, { s: 1.4 }); p.cut(leafy(x, y, 13, 13, 11, p.r, .18), C.sun, { s: 2 }); p.dot(x, y, 6.6, C.paper); };
+    const arm = (a, b, c) => { p.line(`M${a}Q${b} ${c}`, INK, 4.6); const [x, y] = c.split(' ').map(Number); p.blob(x, y, 8, 7.6, C.paper, { s: 1.4 }); };
+    // phone, poster, letter, megaphone, magnifier: all pointing at themselves
+    legs(74, 318, C.tomato); p.box(38, 190, 72, 130, INK, { r: 12, s: 4 }); p.box(45, 202, 58, 104, C.sky, { r: 4, s: 0, e: 0 }); face(74, 236); rose(56, 290); arm('108 250', '138 264', '88 278');
+    legs(178, 320, C.sun, 1.2); p.box(134, 178, 92, 144, C.paper, { s: 4 }); p.box(142, 186, 76, 128, C.coral, { s: 0, e: 0 }); p.cut(leafy(180, 208, 24, 16, 10, p.r), C.leaf, { s: 1 }); face(180, 240, 1.1); rose(160, 298); arm('224 250', '252 270', '196 284');
+    legs(484, 320, C.sky); p.box(430, 236, 108, 80, C.paper, { s: 4 }); p.cut('M430 236L484 284L538 236Z', dim(C.paper, .1), { s: 2 }); face(484, 258, .95, -4); rose(512, 300); arm('432 280', '404 290', '470 304');
+    legs(588, 318, C.grape); p.out.push(p.ring(588, 250, 42, INK, 13)); p.out.push(p.ring(588, 250, 42, C.sun, 7)); p.flat(rect(560, 222, 56, 56, 24), lit(C.sky, .6)); face(588, 242, 1.05, -4); p.box(580, 292, 16, 30, C.sun, { s: 2 }); rose(614, 296); arm('548 268', '530 296', '578 286');
+    T.megaphone(p, 508, 148, 1.1, 10, C.tomato, -1); face(500, 148, .72, -3); p.line('M436 120L422 112M430 146L414 146M438 170L424 178', C.sun, 4);
+    // shared out: every one of them helped
+    if (o.done) { ['M92 200Q190 96 318 182', 'M188 176Q240 120 322 176', 'M478 234Q440 150 384 178', 'M584 206Q500 104 380 168'].forEach(q => p.line(q, C.sun, 5)); }
+    // the only one who knows why
+    person(p, 'walter', { x: 326, y: 386, k: 1.06, f: 1, mood: o.done ? 'grin' : 'side', eyes: o.done ? [0, 0] : [-3, 0], turn: .3, l: [-30, -2, -1, 8], r: [28, 0], a: [22, -140, 1], b: [38, -136, -1], ha: 'mitt', hb: 'mitt', over: undefined, mid: () => tree(p, 32, -140, .8, { fruit: 7, sway: 1 }) }); rose(356, 270); },
+  // Thirty-four: look down at the feet. This is the step where they all stop.
+  34(p, o) { stage(p, p.c, () => { p.box(-10, -10, 660, 300, mix(p.c, '#FFFFFF', .68), { s: 0, e: 0 }); land(p, [[-20, 170], [160, 140], [330, 176], [520, 134], [660, 160]], mix(p.c, '#FFFFFF', .42), { s: 0 }); p.box(-10, 262, 660, 160, p.c, { s: 2 }); for (let i = 0; i < 12; i++) p.line(`M${10 + i * 56} ${346 + i % 3 * 14}Q${24 + i * 56} ${337 + i % 3 * 14} ${40 + i * 56} ${346 + i % 3 * 14}`, lit(p.c, .4), 3.4); });
+    // boards: five, a gap, two
+    const plank = (x, w, c, y = 254, r = 0) => p.at(x + w / 2, y + 16, 1, () => { p.cut([['M', -w / 2, -17], ['L', w / 2, -17], ['L', w / 2, 8], ['L', -w / 2, 8], ['Z']], c, { s: 4 }); p.cut([['M', -w / 2, 6], ['L', w / 2, 6], ['L', w / 2, 18], ['L', -w / 2, 18], ['Z']], dim(c, .3), { s: 4 }); p.line(`M${-w / 2 + 10}-6L${w / 2 - 14}-5M${-w / 2 + 18} 2L${w / 2 - 8} 2`, dim(c, .16), 1.8); p.dot(-w / 2 + 7, -10, 2.4, dim(c, .5)); p.dot(w / 2 - 7, -10, 2.4, dim(c, .5)); }, { r });
+    inside(p, () => { [0, 88, 176, 264].forEach((x, i) => plank(x - 12, 84, i % 2 ? T.WOOD : lit(T.WOOD, .12))); plank(502, 70, T.WOOD); plank(576, 84, lit(T.WOOD, .12)); });
+    if (o.done) plank(346, 152, C.sun); else { plank(330, 22, T.WOOD, 258, 12); p.cut('M340 248L352 252L346 262L356 268L344 276L350 286L336 284Z', T.WOOD, { s: 2 }); p.at(420, 356, 1, () => { p.box(-44, -11, 88, 22, dim(T.WOOD, .08), { s: 3 }); p.line('M-34-2L30-3', dim(T.WOOD, .24), 2); }, { r: -11 }); p.line('M356 372Q420 396 484 366M352 346Q336 352 332 362M486 340Q502 344 508 354', C.paper, 4); }
+    // only the legs
+    inside(p, () => { p.lod = 1.1; p.at(0, 254, 1.5, () => { const lg = (w, x, f, o2) => person(p, w, { x, y: 0, f, noa: 1, nob: 1, ...o2 }); lg('harb', 22, 1, {}); lg('ngozi', 78, 1, {}); lg('walter', 134, 1, {}); lg('lena', 190, 1, o.done ? { l: [-22, 0], r: [46, -4, -1] } : { l: [-20, 0], r: [50, -22, -1, 14] }); lg('noor', 398, 1, { l: [-18, 0], r: [34, 0] }); }); });
+    // Jun has the missing piece
+    if (!o.done) inside(p, () => { const a = (x0, y0, x1, y1, x2, y2) => { p.limb([[x0, y0], [x1, y1], [x2, y2]], [27, 23, 18], C.coral, { s: 5 }); const d = Math.atan2(y2 - y1, x2 - x1) * 57.3; p.at(x2, y2, 1, () => p.cut('M-10-19L8-18L8 18L-10 19Z', dim(C.coral, .16), { s: 1.6 }), { r: d }); }; plank(360, 124, C.sun, 168, -7); a(470, -30, 512, 80, 466, 146); p.at(462, 152, 1, () => hand(p, 0, 0, 100, '#F7CDAE', 'fist', 1.9)); a(330, -30, 352, 70, 384, 146); p.at(386, 152, 1, () => hand(p, 0, 0, 76, '#F7CDAE', 'fist', 1.9)); }); },
+  // Thirty-five: eat half the apple now, plant the other half.
+  35(p, o) { stage(p, p.c, () => { p.box(320, -10, 330, 420, p.cd, { s: 0, e: 0 }); land(p, [[-20, 344], [160, 338], [320, 342]], lit(C.sun, .1)); p.cut('M320 336Q480 326 660 338L660 420L320 420Z', G.soil, { s: 3 }); p.blob(96, 74, 34, 34, C.sun, { s: 2 }); p.blob(566, 66, 26, 26, C.paper, { s: 0, e: 0 }); p.blob(576, 60, 22, 22, p.cd, { s: 0, e: 0 }); [[470, 44], [520, 110], [612, 124]].forEach(([x, y]) => p.dot(x, y, 2.6, C.sun)); });
+    const L = 'M306 96Q270 62 214 84Q142 116 150 216Q158 310 236 342Q276 352 306 334Z'; p.cut(L, C.tomato, { s: 6 }); p.cut('M306 108Q272 82 224 100Q164 126 168 214Q176 296 240 326Q276 336 306 322Z', '#FFF3D6', { s: 0, e: 0 }); p.line('M304 94Q306 64 296 40', G.bark, 8); leaf(p, 296, 56, 62, 24, 196, G.pale, { s: 3 });
+    p.at(640, 0, 1, () => { p.cut(L, C.tomato, { s: 6 }); p.cut('M306 108Q272 82 224 100Q164 126 168 214Q176 296 240 326Q276 336 306 322Z', '#FFF3D6', { s: 0, e: 0 }); }, { f: -1 });
+    for (const s of [1, -1]) p.at(s > 0 ? 0 : 640, 0, 1, () => { p.cut('M306 160Q270 168 268 214Q270 258 306 268Z', '#F4DDA6', { s: 0 }); if (s > 0 || !o.done) { p.cut('M290 190Q278 206 288 226Q300 214 290 190Z', '#5A3523', { s: 1.4 }); } }, { f: s });
+    // now: lunch on the rind. Next: pips in the ground
+    p.lod = 1.5; p.cut('M168 246Q196 232 216 244Q236 234 250 250L246 270Q214 262 178 272Z', C.sky, { s: 2 }); person(p, 'ngozi', { x: 196, y: 262, k: .44, f: 1, hip: [0, -66], l: [52, -4, -1], r: [62, -2, -1], mood: 'grin', a: [40, -150, 1], b: [50, -110, -1], sit: 1, mid: () => fruit(p, 52, -166, 1.5) }); person(p, 'ada', { x: 244, y: 264, k: .5, f: -1, mood: 'grin', a: [50, -220, 1], b: [40, -160, -1], l: [-20, 0], r: [20, 0] });
+    p.lod = 1.1; person(p, 'priya', { x: 76, y: 384, k: .72, f: 1, mood: 'smile', eyes: [3, -1], a: [30, -170, 1], b: [52, -178, -1], mid: () => T.clipboard(p, 50, -192, 1, { r: 8, ticks: 2 }) });
+    person(p, 'idris', { x: 560, y: 366, k: .72, f: -1, hip: [-8, -70], lean: 24, l: [-60, -2, -1], r: [34, 0, -1], mood: 'smile', eyes: [3, 3], a: [72, -26, 1], b: [84, -40, -1], ha: 'fist', hb: 'palm' }); p.at(352, 376, 1, () => [0, 44, 88].forEach((x, i) => { p.cut(`M${x - 16} 2Q${x} -14 ${x + 16} 2Z`, lit(G.soil, .18), { s: 1.6 }); if (o.done || i < 2) sprout(p, x, -4, .6 + i * .16 + (o.done ? .4 : 0)); })); p.cut('M478 350Q470 360 478 370Q488 362 478 350Z', '#5A3523', { s: 1.4 }); T.can(p, 614, 382, .6, { c: C.sky, f: -1 }); },
+};
