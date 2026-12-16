@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 const root = new URL('../../', import.meta.url), read = f => readFileSync(new URL(f, root), 'utf8');
 globalThis.document = { createElementNS: (ns, tag) => ({ ns, tag, at: {}, innerHTML: '', setAttribute(k, v) { this.at[k] = String(v); } }) };
-const { scene, street, stallBoxes, tree } = await import('../../js/art.js'); const { PARTS } = await import('../../js/art/paper.js');
+const { scene, street, stallBoxes, tree } = await import('../../js/art/drawn.js'); const { PARTS } = await import('../../js/art/paper.js');
 const ALL = Array.from({ length: 40 }, (_, i) => i + 1), part = n => Math.ceil(n / 5), upTo = n => Object.fromEntries(ALL.slice(0, n).map(k => [k, true]));
 const ids = s => [...s.innerHTML.matchAll(/ id="([^"]+)"/g)].map(m => m[1]), plain = s => s.innerHTML.replace(/pa[0-9a-z]+_/g, 'ID');
 const kb = s => s.innerHTML.length / 1024, count = (s, re) => (s.innerHTML.match(re) || []).length;

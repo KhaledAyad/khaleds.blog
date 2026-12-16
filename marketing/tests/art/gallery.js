@@ -1,5 +1,5 @@
 // ?scenes=1,2,3&cols=2&done=1   ?kit=people   ?street=wide|narrow&done=12&current=13   ?tree=1
-import { scene, street, stallBoxes, tree } from '../../js/art.js';
+import { scene, street, stallBoxes, tree } from '../../js/art/drawn.js';
 import { svg } from '../../js/dom.js';
 const q = new URLSearchParams(location.search), g = document.querySelector('.g'); g.style.setProperty('--n', q.get('cols') || 1);
 const add = (n, t) => { const f = document.createElement('figure'); f.append(n); if (t && !q.has('bare')) { const c = document.createElement('figcaption'); c.textContent = t; f.append(c); } g.append(f); };

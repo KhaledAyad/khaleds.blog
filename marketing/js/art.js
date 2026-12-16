@@ -1,22 +1,17 @@
-// Pictures for the course, drawn in code as layers of cut card. Nothing here reads lesson text.
+// Pictures for the course: handmade paper-craft scenes (WebP files in art/), plus the drawn Pocket Orchard tree that grows as you learn.
+// The old drawn scenes and street live on in art/drawn.js, which the course no longer loads.
 import { svg } from './dom.js';
-import { PARTS, Pen } from './art/paper.js';
-import { part1 } from './art/scenes1.js';
-import { part2 } from './art/scenes2.js';
-import { part3 } from './art/scenes3.js';
-import { part4 } from './art/scenes4.js';
-import { part5 } from './art/scenes5.js';
-import { part6 } from './art/scenes6.js';
-import { part7b } from './art/scenes7b.js';
-import { part8 } from './art/scenes8.js';
-import { part7 } from './art/scenes7.js';
-import { tree as plant } from './art/plants.js';
-import { drawStreet, stallBoxes } from './art/street.js';
+import { PARTS } from './art/paper.js';
 import { grow } from './art/grow.js';
 
-const SCENES = { ...part1, ...part2, ...part3, ...part4, ...part5, ...part6, ...part7b, ...part7, ...part8 };
-function sheet(w, h, p, size) { const [c, cd, ct] = PARTS[p.part] || PARTS[1]; const n = svg('svg', { viewBox: `0 0 ${w} ${h}`, 'aria-hidden': 'true', focusable: 'false', class: 'art', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', style: `--c:${c};--c-deep:${cd};--c-tint:${ct};display:block;max-width:100%;height:auto`, width: size?.[0], height: size?.[1] }); n.innerHTML = p.markup(); return n; }
-export function scene(n, part = Math.ceil(n / 5), opts = {}) { const p = new Pen(part, n); if (SCENES[n]) SCENES[n](p, opts || {}); else { p.box(8, 8, 622, 382, p.ct, { s: 3 }); p.box(8, 300, 622, 90, p.c); plant(p, 320, 340, 1.6, { fruit: opts.done ? 9 : 5, sway: 1 }); } return sheet(640, 400, p); }
-export function street(state = {}) { const { p, w, h } = drawStreet(state); return sheet(w, h, p); }
-export { stallBoxes };
+export const ART_W = 1000, ART_H = 562;
+const url = f => new URL('../art/' + f, import.meta.url).href;
+const picture = (file, o = {}) => { const el = document.createElement('img'); el.src = url(file); el.alt = ''; el.width = ART_W; el.height = ART_H; el.decoding = 'async'; if (o.lazy) el.loading = 'lazy'; el.className = 'art'; return el; };
+export function sheet(w, h, p, size) { const [c, cd, ct] = PARTS[p.part] || PARTS[1]; const n = svg('svg', { viewBox: `0 0 ${w} ${h}`, 'aria-hidden': 'true', focusable: 'false', class: 'art', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', style: `--c:${c};--c-deep:${cd};--c-tint:${ct};display:block;max-width:100%;height:auto`, width: size?.[0], height: size?.[1] }); n.innerHTML = p.markup(); return n; }
+// A lesson's picture: art/lesson-01.webp to lesson-40.webp. The second picture on a page (the recap) loads late.
+export function scene(n, part, opts = {}) { const k = Math.max(1, Math.min(40, Math.round(Number(n)) || 1)); return picture(`lesson-${String(k).padStart(2, '0')}.webp`, { lazy: !!opts?.done }); }
+// The home street. Eight stalls in a row, one for each part; stallBoxes gives each stall's place as a share of the picture.
+export function street() { const el = picture('street.webp'); el.className = 'art street-art'; return el; }
+const STALL_X = [8, 176, 342, 508, 674, 842, 1008, 1172, 1336], STALL_Y = [372, 618], SRC = [1344, 752];
+export const stallBoxes = () => Array.from({ length: 8 }, (_, i) => ({ x: STALL_X[i] / SRC[0] * 100, y: STALL_Y[0] / SRC[1] * 100, w: (STALL_X[i + 1] - STALL_X[i]) / SRC[0] * 100, h: (STALL_Y[1] - STALL_Y[0]) / SRC[1] * 100 }));
 export function tree(progress = 0, size = 180) { return sheet(200, 220, grow(progress), [size, Math.round(size * 1.1)]); }
