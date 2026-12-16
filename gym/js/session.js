@@ -1,7 +1,7 @@
 // One exercise at a time. The bottom half changes; nothing above it moves.
 import { h, btn, iconBtn, icon, bars, toast, toastBox, sheet, shut, fill } from './dom.js';
 import { go } from './route.js';
-import { state, save, change, options, context, perfs, noteSwap, now, finish, dropLive } from './store.js';
+import { state, save as store, change, options, context, perfs, noteSwap, now, finish, dropLive } from './store.js';
 import { all, byId } from './data.js';
 import { swapFor, swapped, nothingLeft, describe, makeItem, can } from './plan.js';
 import { hasWeight, helps, twoHands, stepIn, toUnit, toKg, show, setWords, warmups, hasHarder, holdNow, left, clock } from './progress.js';
@@ -12,6 +12,10 @@ import { howto } from './howto.js';
 import { stepper } from './stepper.js';
 import { beep, awake, unlock } from './alerts.js';
 import { addButton } from './list.js';
+
+// Every change made on this screen marks the session as changed now. Without it, Start, Finish or a timed hold
+// could be lost when this copy meets another one (a second tab, or the phone): the merge keeps the newer copy.
+const save = () => { const s = state.live; if (s) s.m = Math.max(s.m || 0, now()); store(); };
 
 const TALK = { 1: 'Keep it easy. You should be able to chat.', 2: 'You should be able to talk, but not sing.', 3: 'Work hard. Only a few words at a time.' };
 
