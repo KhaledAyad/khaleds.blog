@@ -1,6 +1,6 @@
 // Everything the learner does, kept in this browser. Safe to merge between devices.
 const KEY = 'mp:v1';
-const blank = () => ({ v: 1, done: {}, at: {}, cards: {}, plan: {}, picks: {}, answers: {}, days: [], company: '', seen: {}, sure: {} });
+const blank = () => ({ v: 1, done: {}, at: {}, cards: {}, plan: {}, picks: {}, answers: {}, days: [], company: '', seen: {}, sure: {}, notes: {} });
 let state = load(); const subs = new Set();
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return { ...blank(), ...s }; } catch { /* unreadable or blocked: start clean */ } return blank(); }
 let queued = false;
@@ -39,8 +39,21 @@ export function dueCards(now = Date.now()) { return Object.entries(state.cards).
 export function warmUp(n, max = 5, now = Date.now()) { const due = dueCards(now).filter(id => +id.slice(0, 2) !== n); if (due.length >= 3) return due.slice(0, max);
   const rest = Object.entries(state.cards).filter(([id]) => +id.slice(0, 2) < n && !due.includes(id)).sort((a, b) => a[1].b - b[1].b || a[1].t - b[1].t).map(([id]) => id); return [...due, ...rest].slice(0, Math.min(max, 3)); }
 
+// Notes on lesson screens. Each note has its own id, so two devices writing on the same screen keep both.
+// A deleted note stays as a small marker with a newer time, so a device that still has it can't bring it back.
+export const newNoteId = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+export function writeNote(id, at, text, now = Date.now()) { const was = state.notes[id], v = String(text ?? ''); if (!v.trim()) return removeNote(id, now); if (was && !was.del && was.text === v) return;
+  state.notes[id] = { n: +at.n, i: +at.i, where: String(at.where || ''), title: String(at.title || ''), text: v, made: was?.made ?? now, t: Math.max(now, (was?.t || 0) + 1) }; save(); }
+export function removeNote(id, now = Date.now()) { const was = state.notes[id]; if (!was || was.del) return; state.notes[id] = { n: was.n, i: was.i, made: was.made, t: Math.max(now, (was.t || 0) + 1), del: true }; save(); }
+const isNote = x => x && typeof x === 'object' && !x.del && typeof x.text === 'string' && x.text.trim() && Number.isFinite(x.n) && Number.isFinite(x.i);
+// In course order: lesson, then screen (the warm-up sits just after the cover), then oldest first.
+export const notes = () => Object.entries(state.notes).filter(([, x]) => isNote(x)).map(([id, x]) => ({ ...x, id })).sort((a, b) => a.n - b.n || (a.i < 0 ? .5 : a.i) - (b.i < 0 ? .5 : b.i) || a.made - b.made || (a.id < b.id ? -1 : 1));
+export const notesOn = (n, i) => notes().filter(x => x.n === n && x.i === i);
+
 // Two devices into one, never losing work: latest edit wins for each small thing.
 const newer = (a, b) => !a ? b : !b ? a : (b.t || 0) > (a.t || 0) ? b : a;
+// For notes the same, with ties settled the same way on both devices: a delete first, then by content.
+const later = (a, b) => { a = a && typeof a === 'object' ? a : undefined; b = b && typeof b === 'object' ? b : undefined; if (!a || !b) return a || b; const ta = +a.t || 0, tb = +b.t || 0; if (ta !== tb) return tb > ta ? b : a; if (!!a.del !== !!b.del) return a.del ? a : b; return JSON.stringify(b) > JSON.stringify(a) ? b : a; };
 const each = (a = {}, b = {}, f) => { const o = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const v = f(a[k], b[k]); if (v !== undefined) o[k] = v; } return o; };
 export function merge(a, b) { a = { ...blank(), ...a }; b = { ...blank(), ...b }; const done = each(a.done, b.done, (x, y) => !x ? y : !y ? x : { at: Math.min(x.at, y.at), last: Math.max(x.last, y.last), best: Math.max(x.best, y.best) });
-  return { v: 1, done, at: each(a.at, b.at, newer), cards: each(a.cards, b.cards, newer), plan: each(a.plan, b.plan, newer), picks: each(a.picks, b.picks, newer), answers: each(a.answers, b.answers, newer), days: [...new Set([...a.days, ...b.days])].sort(), company: b.company || a.company, seen: { ...a.seen, ...b.seen }, sure: each(a.sure, b.sure, newer) }; }
+  return { v: 1, done, at: each(a.at, b.at, newer), cards: each(a.cards, b.cards, newer), plan: each(a.plan, b.plan, newer), picks: each(a.picks, b.picks, newer), answers: each(a.answers, b.answers, newer), days: [...new Set([...a.days, ...b.days])].sort(), company: b.company || a.company, seen: { ...a.seen, ...b.seen }, sure: each(a.sure, b.sure, newer), notes: each(a.notes || {}, b.notes || {}, later) }; }
